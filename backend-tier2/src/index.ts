@@ -1,105 +1,69 @@
-import express, { Request, Response, NextFunction } from 'express';
-import { CONFIG } from './config';
-import { createCacheService } from './services/cache.service';
-import { createDatabaseService } from './services/database.service';
-import { createEthereumService } from './services/ethereum.service';
-import { createEthRoutes } from './routes/eth.routes';
+import express, { type Request, type Response } from "express";
+import dotenv from "dotenv"
+import cors from 'cors'
+import { initProvider } from "./services/ethersProviderService.js";
 
-/**
- * Setup and start the application
- */
-const startApp = () => {
-    const app = express();
+import blockchainRoutes from "./routes/blockChainRoutes.js";
+import { closeRedis, initRedis } from "./services/RedisService.js";
+import { closeDatabase, createBalanceHistoryTable, initDatabase } from "./services/databaseService.js";
 
-    // Initialize services (Dependency Injection)
-    const cache = createCacheService();
-    const db = createDatabaseService();
-    const ethereumService = createEthereumService(cache, db);
+dotenv.config()
 
-    // Setup Middleware
-    app.use(express.json());
-    app.use(express.urlencoded({ extended: true }));
+const PORT = process.env.PORT || 4001
+const app = express();
+app.use(cors())
+app.use(express.json())
 
-    // Request logging
-    app.use((req: Request, res: Response, next: NextFunction) => {
-        console.log(`📨 ${req.method} ${req.path}`);
-        next();
+const startServer = async () => {
+
+  try {
+    await initRedis();
+    console.log('✓ Redis connected');
+
+    initDatabase();
+    await createBalanceHistoryTable();
+    console.log('✓ PostgreSQL connected and table created');
+
+    initProvider({
+      rpcUrl: process.env.INFURA_URL || '',
+    })
+    console.log('✓ Ethers provider initialized');
+
+    app.use('/api', blockchainRoutes)
+    app.get("/health", (_, res) => {
+      return res.status(200).json({ message: "OK" });
     });
 
-    // CORS
-    app.use((req: Request, res: Response, next: NextFunction) => {
-        res.header('Access-Control-Allow-Origin', '*');
-        res.header('Access-Control-Allow-Headers', 'Content-Type');
-        next();
+
+    const server = app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
     });
 
-    // Setup Routes
-    app.use('/api', createEthRoutes(ethereumService, db));
+    const shutdown = async () => {
+      console.log('Shutting down server...');
 
-    // Root endpoint
-    app.get('/', (req: Request, res: Response) => {
-        res.json({
-            message: 'Ethereum Data API',
-            version: '0.0.1',
-            author: 'Mhel Pineda',
-            endpoints: {
-                health: 'GET /api/health',
-                accountData: 'GET /api/eth/account/:address',
-                balanceHistory: 'GET /api/eth/account/:address/history?limit=10',
-            },
-            example: {
-                url: '/api/eth/account/0x742d35Cc6634C0532925a3b844Bc454e4438f44e',
-                description: 'Get account data for Vitalik Buterin\'s address',
-            },
-        });
-    });
+      server.close(async () => {
+        await closeRedis()
+        await closeDatabase()
+        console.log('✓ All connections closed');
+        process.exit(0);
+      })
 
-    // Error Handling
-    app.use((req: Request, res: Response) => {
-        res.status(404).json({
-            success: false,
-            error: 'Route not found',
-            message: `Cannot ${req.method} ${req.path}`,
-        });
-    });
+      // Force close after 10 seconds
+      setTimeout(() => {
+        console.error('Forcing shutdown...');
+        process.exit(1);
+      }, 10000);
+    }
 
-    app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
-        console.error('❌ Unhandled error:', err);
-        res.status(500).json({
-            success: false,
-            error: 'Internal server error',
-            message: err.message,
-        });
-    });
+    // Graceful shutdown
+    process.on('SIGTERM', shutdown);
+    process.on('SIGINT', shutdown);
 
-    // Start Server
-    const port = CONFIG.PORT;
-    const server = app.listen(port, () => {
-        console.log('');
-        console.log('🚀 Ethereum Data API Started!');
-        console.log('================================');
-        console.log(`📡 Server running on http://localhost:${port}`);
-        console.log('');
-        console.log('📚 Available endpoints:');
-        console.log(`   GET  http://localhost:${port}/api/health`);
-        console.log(`   GET  http://localhost:${port}/api/eth/account/:address`);
-        console.log(`   GET  http://localhost:${port}/api/eth/account/:address/history`);
-        console.log('');
-        console.log('🧪 Example request:');
-        console.log(`   curl http://localhost:${port}/api/eth/account/0x742d35Cc6634C0532925a3b844Bc454e4438f44e`);
-        console.log('');
-    });
+  } catch (error) {
+    console.error("failed to start server: ", error)
+    process.exit(1)
+  }
+}
 
-    // Handle graceful shutdown
-    process.on('SIGINT', async () => {
-        console.log('\n🛑 Shutting down gracefully...');
-        await cache.close();
-        await db.close();
-        server.close(() => {
-            process.exit(0);
-        });
-    });
-};
-
-// Start the application
-startApp();
+startServer()

@@ -13,8 +13,32 @@ project-dapp/
 ├── frontend-tier1/          # Ethereum Wallet Interface
 ├── backend-tier2/           # Ethereum Data API
 ├── smart-contract-tier3/    # ERC-20 Token Smart Contract
-└── fullstack-dapp/          # Full-Stack Token Scanner & Minting dApp
+└── docker/                  # Docker deployment configuration
 ```
+
+---
+
+## 🐳 Docker Quick Start
+
+The easiest way to run the entire stack is with Docker:
+
+```bash
+# 1. Navigate to docker directory
+cd docker
+
+# 2. Copy and configure environment
+cp .env.example .env
+# Edit .env with your Infura URL and Etherscan API key
+
+# 3. Start all services
+docker-compose up -d
+
+# 4. Access the application
+# Frontend: http://localhost:3000
+# Backend API: http://localhost:4000
+```
+
+📖 [Docker Documentation](./docker/README.md)
 
 ---
 
@@ -107,40 +131,6 @@ npx hardhat run scripts/deploy.js --network sepolia
 
 ---
 
-### 4. **Full-Stack DApp** - ERC20 Token Scanner & Minting
-
-A complete decentralized application combining frontend, backend, and smart contracts.
-
-**Features:**
-- 🔗 MetaMask wallet integration
-- 🏭 Mint custom ERC20 tokens (owner only)
-- 🔍 Token explorer (search any ERC20 token on Sepolia)
-- 📊 Real-time balance and transaction tracking
-- 💸 Token transfer functionality
-
-**Tech Stack:**
-- **Frontend:** React 19, TypeScript, Vite, Ethers.js v6, Tailwind CSS v4
-- **Backend:** Express, TypeScript, Ethers.js v6, CORS
-
-**Quick Start:**
-```bash
-# Backend
-cd fullstack-dapp/backend
-pnpm install
-# Configure .env with Infura URL and token contract address
-npm run dev
-
-# Frontend (in a new terminal)
-cd fullstack-dapp/frontend
-pnpm install
-# Configure .env with backend API URL
-npm run dev
-```
-
-📖 [Full Documentation](./fullstack-dapp/README.md)
-
----
-
 ## 🛠️ Common Prerequisites
 
 All projects require:
@@ -152,19 +142,33 @@ All projects require:
 Additional requirements by project:
 - **Backend Tier 2:** PostgreSQL, Redis
 - **Smart Contract Tier 3:** Infura/Alchemy account
-- **Full-Stack DApp:** Infura account
 
 ---
 
 ## 📦 Installation
 
-### Clone the Repository
+### Option 1: Docker (Recommended)
+
+The fastest way to get started:
+
+```bash
+cd docker
+cp .env.example .env
+# Edit .env with your configuration
+docker-compose up -d
+```
+
+See [Docker documentation](./docker/README.md) for details.
+
+### Option 2: Manual Installation
+
+#### Clone the Repository
 ```bash
 git clone <repository-url>
 cd project-dapp
 ```
 
-### Install Dependencies for All Projects
+#### Install Dependencies for All Projects
 ```bash
 # Frontend Tier 1
 cd frontend-tier1 && pnpm install && cd ..
@@ -174,10 +178,6 @@ cd backend-tier2 && pnpm install && cd ..
 
 # Smart Contract Tier 3
 cd smart-contract-tier3 && pnpm install && cd ..
-
-# Full-Stack DApp
-cd fullstack-dapp/backend && pnpm install && cd ..
-cd fullstack-dapp/frontend && pnpm install && cd ../..
 ```
 
 ---
@@ -189,7 +189,6 @@ Each project requires its own `.env` file. See individual project READMEs for sp
 - [Frontend Tier 1 .env](./frontend-tier1/README.md#installation)
 - [Backend Tier 2 .env](./backend-tier2/README.md#4-configure-environment-variables)
 - [Smart Contract Tier 3 .env](./smart-contract-tier3/README.md#️-configuration)
-- [Full-Stack DApp .env](./fullstack-dapp/README.md#2-backend-setup)
 
 ---
 
@@ -200,7 +199,6 @@ These projects demonstrate progressive complexity:
 1. **Tier 1 (Frontend):** Basic blockchain interaction - wallet connection and data display
 2. **Tier 2 (Backend):** API development with caching and database integration
 3. **Tier 3 (Smart Contract):** Smart contract development, testing, and deployment
-4. **Full-Stack DApp:** Integration of all components into a complete dApp
 
 
 
