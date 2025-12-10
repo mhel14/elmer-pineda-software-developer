@@ -30,7 +30,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
           <p className="text-gray-400">No transactions found</p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
           {transactions.map((tx) => (
             <div
               key={tx.hash}

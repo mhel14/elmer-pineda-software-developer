@@ -1,30 +1,33 @@
 {
-  "name": "backend-tier2",
+  "name": "ts-2025",
   "version": "1.0.0",
   "main": "index.js",
+  "type": "module",
   "scripts": {
-    "start": "node dist/index.js",
-    "dev": "nodemon dist/index.js",
+    "dev": "nodemon --exec node --loader ts-node/esm src/index.ts",
     "build": "tsc",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node dist/index.js",
+    "db:setup": "psql -d postgres -c 'CREATE DATABASE eth_balances_db;'"
   },
   "keywords": [],
-  "author": "Mhel Pineda",
+  "author": "",
   "license": "ISC",
   "description": "",
-  "dependencies": {
-    "dotenv": "^17.2.3",
-    "ethers": "^6.15.0",
-    "express": "^5.1.0",
-    "pg": "^8.16.3",
-    "redis": "^5.10.0"
-  },
   "devDependencies": {
-    "@types/express": "^5.0.5",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
     "@types/node": "^24.10.1",
     "@types/pg": "^8.15.6",
     "nodemon": "^3.1.11",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "ethers": "^6.16.0",
+    "express": "^5.2.1",
+    "pg": "^8.16.3",
+    "redis": "^5.10.0"
   }
 }

@@ -9,7 +9,7 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ chainId }) => {
 	return (
 		<div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 mb-6 border border-white/20">
-			<div className="flex items-center justify-between mb-4">
+			<div className="flex items-center justify-between">
 				<div className="flex items-center gap-3">
 					<Wallet className="w-8 h-8 text-purple-400" />
 					<h1 className="text-2xl font-bold text-white">Ethereum Wallet Interface</h1>

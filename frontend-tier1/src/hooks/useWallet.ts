@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { WalletState } from '../types';
 import { weiToEth } from '../utils/formatters';
+import { ethers } from 'ethers';
 
 export const useWallet = () => {
     const [wallet, setWallet] = useState<WalletState>({
@@ -22,39 +23,19 @@ export const useWallet = () => {
             if (!window.ethereum) {
                 throw new Error('MetaMask is not installed. Please install MetaMask to continue.');
             }
-
-            // Create a timeout promise to handle cases where the wallet extension hangs
-            const connectionTimeout = new Promise<never>((_, reject) => {
-                setTimeout(() => {
-                    reject(new Error('Connection request timed out. Please try again.'));
-                }, 10000); // 10 second timeout
-            });
-
-            const accounts = await Promise.race([
-                window.ethereum.request({
-                    method: 'eth_requestAccounts',
-                }),
-                connectionTimeout
-            ]) as string[];
+            const provider = new ethers.BrowserProvider(window.ethereum);
+            const accounts = await provider.send('eth_requestAccounts', [])
 
             if (!accounts || accounts.length === 0) {
                 throw new Error('No accounts found. Please check your wallet.');
             }
 
             const address = accounts[0];
+            let balanceEth: bigint | string = await provider.getBalance(address)
 
-            const balanceHex = await window.ethereum.request({
-                method: 'eth_getBalance',
-                params: [address, 'latest'],
-            }) as string;
-
-            const balanceWei = parseInt(balanceHex, 16).toString();
-            const balanceEth = weiToEth(balanceWei);
-
-            const chainIdHex = await window.ethereum.request({
-                method: 'eth_chainId',
-            }) as string;
-            const chainId = parseInt(chainIdHex, 16);
+            balanceEth = ethers.formatEther(balanceEth);
+            const network = await provider.getNetwork();
+            const chainId = Number(network.chainId)
 
             setWallet({
                 address,
